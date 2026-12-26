@@ -8,7 +8,10 @@ from sklearn.model_selection import train_test_split
 from dataclasses import dataclass
 
 from source.components.data_transformation import DataTransformation
-from source.components.data_transformation import DataTransfromationconfig
+from source.components.data_transformation import  DataTransformationConfig
+
+from source.components.model_train import ModelTrainerConfig
+from source.components.model_train import ModelTrainer
 
 @dataclass
 class DataIngestionConfig:
@@ -58,5 +61,14 @@ if __name__ == "__main__":
     print(test_data)
 
 
-    data_transformation=DataTransformation()
-    data_transformation.initiate_data_transformation(train_data,test_data)
+    data_transformation = DataTransformation()
+
+    train_arr, test_arr, preprocessor_path = (data_transformation.initiate_data_transformation(train_data,test_data))
+
+    model_trainer = ModelTrainer()
+
+    print(model_trainer.initiate_model_trainer(
+    train_arr,
+    test_arr,
+    preprocessor_path
+    ))
