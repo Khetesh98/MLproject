@@ -1,0 +1,100 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Prediction</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav {
+            background: #1e3a8a;
+            color: white;
+            padding: 18px 40px;
+        }
+
+        nav h2 {
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            margin-top: 120px;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1e3a8a;
+            font-size: 38px;
+        }
+
+        p {
+            color: #555;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 30px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background: #1e40af;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 150px;
+            padding: 15px;
+            background: #1e3a8a;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>Student Performance Prediction</h2>
+    </nav>
+
+    <div class="container">
+
+        <h1>Welcome to Student Math Score Prediction</h1>
+
+        <p>
+            Predict student mathematics performance using
+            Machine Learning algorithms.
+            <br>
+            Enter student details and get an estimated math score.
+        </p>
+
+        <a href="{{ url_for('predict_datapoint') }}" class="btn">
+            Start Prediction
+        </a>
+
+    </div>
+
+    <footer>
+        <p style="color:white;">
+            Student Performance Prediction | Machine Learning Project
+        </p>
+    </footer>
+
+</body>
+</html>
+```
