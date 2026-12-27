@@ -1,4 +1,10 @@
 numpy
 pandas
 seaborn
+flask
+scikit-learn
+dill
+xgboost
+catboost
+gunicorn
 -e .
