@@ -1,24 +1,29 @@
-from setuptools import find_packages,setup
+
+from setuptools import find_packages, setup
 from typing import List
 
-hypen_e_dot='-e .'
-def get_requirements(file_path:str)->List[str]:
-    '''
-    this function eill return the list of requiremetns'''
-    requirements=[]
-    with open(file_path) as file_obj:
-        requiremetns=file_obj.readlines()
-        [req.replace("\n","") for req in requirements]
 
-        if hypen_e_dot in requiremetns:
-            requiremetns.remove(hypen_e_dot)
-        return requiremetns    
+def get_requirements(file_path: str) -> List[str]:
+    requirements = []
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        requirements = [
+            line.strip()
+            for line in file.readlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+
+    if "-e ." in requirements:
+        requirements.remove("-e .")
+
+    return requirements
+
+
 setup(
-    name='MLproject',
-    version='0.0.1',
-    author='kheta Ram',
-    author_email='kheteshchoudh@gmail.com',
+    name="MLproject",
+    version="0.0.1",
+    author="Kheta Ram",
+    author_email="kheteshchoud@gmail.com",
     packages=find_packages(),
-    install_requires=get_requirements('requirements.txt')
-
+    install_requires=get_requirements("requirements.txt"),
 )

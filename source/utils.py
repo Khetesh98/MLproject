@@ -1,65 +1,133 @@
-import os
-import dill
-import sys
 
-from source.exception import customException
+import os
+import sys
+import dill
+
 from sklearn.metrics import r2_score
 from sklearn.model_selection import GridSearchCV
+
+from source.exception import customException
+from source.logger import logging
+
 
 def save_object(file_path, obj):
 
     try:
         dir_path = os.path.dirname(file_path)
 
-        os.makedirs(dir_path, exist_ok=True)
+        if dir_path:
+            os.makedirs(dir_path, exist_ok=True)
 
         with open(file_path, "wb") as file_obj:
             dill.dump(obj, file_obj)
 
-        print("PKL file successfully created:", file_path)
+        logging.info(
+            f"Object successfully saved at: {file_path}"
+        )
 
     except Exception as e:
+        logging.exception("Error occurred while saving object.")
         raise customException(e, sys)
 
-def evaluate_models(X_train, y_train, X_test, y_test, models,param):
+
+def load_object(file_path):
+
+    try:
+        if not os.path.exists(file_path):
+            raise FileNotFoundError(
+                f"File not found: {file_path}"
+            )
+
+        with open(file_path, "rb") as file_obj:
+            obj = dill.load(file_obj)
+
+        logging.info(
+            f"Object successfully loaded from: {file_path}"
+        )
+
+        return obj
+
+    except Exception as e:
+        logging.exception("Error occurred while loading object.")
+        raise customException(e, sys)
+
+
+def evaluate_models(
+    X_train,
+    y_train,
+    X_test,
+    y_test,
+    models,
+    param
+):
+
     try:
         report = {}
 
-        for i in range(len(list(models))):
-            model = list(models.values())[i]
-            para=param[list(models.keys())[i]]
+        if len(X_train) < 2:
+            raise ValueError(
+                "Training dataset must contain at least 2 rows."
+            )
 
-            gs=GridSearchCV(model,para,cv=3)
-            gs.fit(X_train,y_train)
+        cv_folds = min(3, len(X_train))
 
-            model.set_params(**gs.best_params_)
-            model.fit(X_train,y_train)
+        for model_name, model in models.items():
 
-            #model.fit(X_train, y_train)  # Train model
+            logging.info(
+                f"Training and evaluating model: {model_name}"
+            )
 
-            y_train_pred = model.predict(X_train)
+            params = param.get(model_name, {})
 
-            y_test_pred = model.predict(X_test)
+            # Hyperparameter tuning
+            if params:
 
-            train_model_score = r2_score(y_train, y_train_pred)
+                gs = GridSearchCV(
+                    estimator=model,
+                    param_grid=params,
+                    cv=cv_folds,
+                    scoring="r2",
+                    n_jobs=-1,
+                    error_score="raise"
+                )
 
-            test_model_score = r2_score(y_test, y_test_pred)
+                gs.fit(X_train, y_train)
 
-            report[list(models.keys())[i]] = test_model_score
+                best_model = gs.best_estimator_
+
+                logging.info(
+                    f"Best parameters for {model_name}: "
+                    f"{gs.best_params_}"
+                )
+
+            else:
+
+                best_model = model
+
+                best_model.fit(
+                    X_train,
+                    y_train
+                )
+
+            # Evaluate model on test dataset
+            y_test_pred = best_model.predict(X_test)
+
+            test_model_score = r2_score(
+                y_test,
+                y_test_pred
+            )
+
+            report[model_name] = test_model_score
+
+            # Update original model dictionary
+            models[model_name] = best_model
+
+            logging.info(
+                f"{model_name} R2 Score: {test_model_score}"
+            )
 
         return report
 
     except Exception as e:
-        raise customException(e, sys)    
-
-
-
-def load_object(file_path):
-    try:
-        with open(file_path, "rb") as file_obj:
-            return dill.load(file_obj)
-
-    except Exception as e:
+        logging.exception("Error occurred during model evaluation.")
         raise customException(e, sys)
-
-    
