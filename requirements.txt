@@ -4,8 +4,7 @@ seaborn
 flask
 scikit-learn
 dill
-xgboost
+xgboost==2.1.4
 catboost
-gunicorn
 
 -e .
